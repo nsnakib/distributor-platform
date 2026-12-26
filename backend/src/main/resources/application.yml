@@ -1,0 +1,165 @@
+spring:
+  application:
+    name: distributor-platform
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    # No defaults: a cell that forgets its database settings must fail to start, not fall back to
+    # known passwords. The local profile below supplies the Docker Compose values.
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      auto-commit: false
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 3000
+      max-lifetime: 1800000
+      data-source-properties:
+        reWriteBatchedInserts: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        default_schema: core
+        connection.provider_disables_autocommit: true
+        jdbc.time_zone: UTC
+        jdbc.batch_size: 50
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: false              # migrations run as a separate step with the migrator role
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+    default-property-inclusion: non_null
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.starttls.required: ${MAIL_STARTTLS:false}
+      # Outbound calls never wait forever (BE-9.01); retries are the outbox's job (max 5 attempts).
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+  lifecycle:
+    # Graceful shutdown: in-flight requests and running jobs get this long before the JVM stops.
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  web:
+    locale: en
+
+server:
+  port: 8080
+  shutdown: graceful
+  # Set to "native" behind a load balancer so the client address (rate limits, session records)
+  # comes from X-Forwarded-For; leave "none" when the API is reachable directly (the header is spoofable).
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+  error:
+    include-stacktrace: never
+    include-message: never
+  tomcat:
+    max-http-form-post-size: 1MB
+
+management:
+  metrics:
+    distribution:
+      # Latency histograms for the SLO burn-rate rules (infra/observability/slo-alerts.yml).
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 100ms,300ms,500ms,1s,2s,5s
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+  info:
+    build:
+      enabled: true
+
+logging:
+  structured:
+    format:
+      console: ${LOG_FORMAT:logstash}
+  level:
+    root: INFO
+
+app:
+  cell:
+    id: ${CELL_ID:local-c1}
+    region: ${REGION:local}
+    issuer: ${TOKEN_ISSUER:https://cell-local-c1.example.com}
+  hosts:
+    staff-domain: ${STAFF_DOMAIN:app.example.com}
+    portal-domain: ${PORTAL_DOMAIN:shop.example.com}
+    console-host: ${CONSOLE_HOST:console.example.com}
+    public-scheme: ${PUBLIC_SCHEME:https}
+  security:
+    tenant-jwks: ${JWT_SIGNING_KEYS:}
+    platform-jwks: ${PLATFORM_JWT_SIGNING_KEYS:}
+    generate-dev-keys: false
+    access-token-ttl: ${ACCESS_TOKEN_TTL:10m}
+    otp-pepper: ${OTP_PEPPER}
+    totp-encryption-key: ${TOTP_ENCRYPTION_KEY}
+  sms:
+    primary-url: ${SMS_PRIMARY_URL}
+    fallback-url: ${SMS_FALLBACK_URL}
+  mail:
+    from: ${MAIL_FROM:no-reply@example.com}
+  console-datasource:
+    url: ${DB_CONSOLE_URL:${DB_URL}}
+    username: ${DB_CONSOLE_USER}
+    password: ${DB_CONSOLE_PASSWORD}
+
+---
+# Local development: *.localhost hosts over http, ephemeral signing keys, local sinks, demo data.
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:55432/distributor}
+    username: ${DB_USER:app}
+    password: ${DB_PASSWORD:app-local}
+logging:
+  structured:
+    format:
+      console: ""
+app:
+  console-datasource:
+    url: ${DB_CONSOLE_URL:${DB_URL:jdbc:postgresql://localhost:55432/distributor}}
+    username: ${DB_CONSOLE_USER:platform_console}
+    password: ${DB_CONSOLE_PASSWORD:platform-console-local}
+  hosts:
+    staff-domain: app.localhost
+    portal-domain: shop.localhost
+    console-host: console.localhost
+    public-scheme: http
+    staff-public-port: 5173
+    portal-public-port: 5174
+  security:
+    generate-dev-keys: true
+    otp-pepper: local-otp-pepper-not-secret
+    totp-encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+  sms:
+    primary-url: http://localhost:8081/sms/primary
+    fallback-url: http://localhost:8081/sms/fallback
+  dev-seed:
+    enabled: true

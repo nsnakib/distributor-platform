@@ -1,0 +1,40 @@
+{
+  "name": "distributor-frontend",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @distributor/distributor-web dev",
+    "dev:portal": "pnpm --filter @distributor/retailer-portal dev",
+    "generate": "pnpm --filter @distributor/api-client generate",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "hooks:install": "lefthook install",
+    "check:api-drift": "node scripts/check-api-drift.mjs",
+    "headers:build": "node deploy/build-nginx.mjs",
+    "headers:check": "node deploy/build-nginx.mjs --check",
+    "check:csp": "node scripts/check-dist-csp.mjs",
+    "lighthouse": "pnpm -r build && npx --yes @lhci/cli@0.18.0 autorun --config=lighthouserc.json"
+  },
+  "devDependencies": {
+    "@distributor/config": "workspace:*",
+    "lefthook": "2.3.3",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{js,json,css,md,yaml,yml}": "prettier --write"
+  }
+}

@@ -1,0 +1,30 @@
+ #  |                       query                       | target ms | measured ms | result | seq scan on large table 
+----+---------------------------------------------------+-----------+-------------+--------+-------------------------
+  1 | Order list by status (page 50)                    |        50 |        0.09 | PASS   | -
+  2 | Order list, keyset page 2                         |        50 |        0.15 | PASS   | -
+  3 | Retailer order history (portal)                   |        30 |        0.03 | PASS   | -
+  4 | Warehouse queue                                   |        20 |        0.11 | PASS   | -
+  5 | My retailers (sales rep)                          |        30 |        0.06 | PASS   | -
+  6 | Product search (trigram)                          |        80 |        0.17 | PASS   | -
+  7 | Product by barcode                                |        10 |        0.01 | PASS   | -
+  8 | Price resolution, 50 lines                        |        20 |        0.16 | PASS   | -
+  9 | Discount rules for 50 products                    |        20 |        0.05 | PASS   | -
+ 10 | Availability on order entry                       |         5 |        0.12 | PASS   | -
+ 11 | Credit check (function, locks balance row)        |        10 |        0.32 | PASS   | -
+ 12 | Duplicate check (D23)                             |        10 |        0.12 | PASS   | -
+ 13 | Stock card, latest 50 movements                   |       100 |        0.04 | PASS   | -
+ 14 | Dispatch board (trips of a day + stops)           |        50 |        0.10 | PASS   | -
+ 15 | Driver's trips (PWA)                              |        30 |        0.02 | PASS   | -
+ 16 | Retailer statement, 90 days (function)            |        50 |        0.67 | PASS   | -
+ 17 | Payment verification queue                        |        20 |        0.02 | PASS   | -
+ 18 | Audit by entity                                   |       100 |        0.02 | PASS   | -
+ 19 | Audit viewer default page                         |       100 |        0.03 | PASS   | -
+ 20 | Dashboard: orders by status today                 |       200 |        0.18 | PASS   | -
+ 21 | Dashboard: receivables summary                    |       200 |        0.10 | PASS   | -
+ 22 | Dashboard: low stock                              |       200 |        1.02 | PASS   | -
+ 23 | Dashboard: pending work                           |       200 |        0.08 | PASS   | -
+ 24 | Nightly stock reconciliation (whole tenant)       |      5000 |       78.86 | PASS   | -
+ 25 | Nightly receivable reconciliation (whole tenant)  |      5000 |        8.68 | PASS   | -
+ 26 | Nightly reservation reconciliation (whole tenant) |      5000 |        2.05 | PASS   | -
+(26 rows)
+

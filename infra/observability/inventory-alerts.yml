@@ -1,0 +1,34 @@
+# Prometheus alert rules for the inventory ledger (PQ-4.01).
+# Metrics come from the API's /actuator/prometheus endpoint:
+#   reconciliation_mismatches_total{kind}   counted by the nightly reconciliation job (BE-4.05)
+#   stock_reservations_total{result}        reserved | insufficient, counted by StockService (BE-4.06)
+groups:
+  - name: inventory-ledger
+    rules:
+      - alert: ReconciliationMismatch
+        expr: sum by (kind) (increase(reconciliation_mismatches_total[24h])) > 0
+        for: 0m
+        labels:
+          severity: page
+          team: platform
+        annotations:
+          runbook_url: "docs/operations/runbooks.md#5-stock-ledger-reconciliation-mismatch"
+          summary: "Ledger mismatch found ({{ $labels.kind }})"
+          description: >-
+            The nightly reconciliation found a cached balance that differs from its ledger
+            ({{ $labels.kind }}). Nothing was corrected; a RECONCILIATION discrepancy is open for the
+            tenant. Check Discrepancies, then compare core.stock_reconciliation(),
+            core.reservation_reconciliation() or core.receivable_reconciliation().
+      - alert: ReservationRefusalsHigh
+        expr: |
+          sum(rate(stock_reservations_total{result="insufficient"}[30m]))
+            / clamp_min(sum(rate(stock_reservations_total[30m])), 1e-9) > 0.3
+          and sum(rate(stock_reservations_total[30m])) > 0.01
+        for: 30m
+        labels:
+          severity: ticket
+          team: product
+        annotations:
+          runbook_url: "docs/operations/runbooks.md#5-stock-ledger-reconciliation-mismatch"
+          summary: "More than 30% of reservation attempts are refused for lack of stock"
+          description: "Stock records may be wrong, or a popular product is out. Check the stock overview and recent receipts."

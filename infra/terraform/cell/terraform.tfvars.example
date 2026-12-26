@@ -1,0 +1,17 @@
+# Copy to <cell>.tfvars. Nothing here is a secret.
+cell_id         = "ap-south-1-c1"
+environment     = "production"
+region          = "ap-south-1"
+staff_domain    = "app.example.com"
+portal_domain   = "shop.example.com"
+console_host    = "console.example.com"
+certificate_arn = "arn:aws:acm:ap-south-1:111111111111:certificate/00000000-0000-0000-0000-000000000000"
+image_uri       = "111111111111.dkr.ecr.ap-south-1.amazonaws.com/distributor-api@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+
+alb_ingress_prefix_list_ids = [] # CloudFront origin-facing prefix list of the region
+oncall_emails               = []
+
+# Sizing comes from the capacity report (not yet executed); these are the stage 1 defaults.
+api_min_count     = 2
+api_max_count     = 6
+db_instance_class = "db.r7g.large"

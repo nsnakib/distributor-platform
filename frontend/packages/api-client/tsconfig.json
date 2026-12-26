@@ -1,0 +1,4 @@
+{
+  "extends": "@distributor/config/tsconfig.react.json",
+  "include": ["src", "test", "orval.config.ts", "vitest.config.ts", "eslint.config.js"]
+}

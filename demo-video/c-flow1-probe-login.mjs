@@ -1,0 +1,20 @@
+// One-off: log in to the portal as RT001 (uses one SMS code) and save the browser session for reuse.
+import fs from 'node:fs';
+import { chromium, readSmsCode } from './c-flow1-lib.mjs';
+import { PORTAL } from './c-flow1-api.mjs';
+const PHONE = '+8801729816111';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 460, height: 788 }, locale: 'en-US', serviceWorkers: 'block' });
+const p = await ctx.newPage();
+await p.goto(PORTAL + '/');
+await p.getByLabel('Phone number').fill(PHONE);
+await p.getByRole('button', { name: 'Send code' }).click();
+await p.waitForTimeout(2500); await p.screenshot({ path: 'version-c/shots/portal-after-send.png' });
+await p.getByLabel('6-digit code').waitFor();
+await p.getByLabel('6-digit code').fill(readSmsCode(PHONE));
+await p.getByRole('button', { name: 'Verify and sign in' }).click();
+await p.getByRole('heading', { name: /Hello/ }).waitFor();
+await p.screenshot({ path: 'version-c/shots/portal-home.png' });
+fs.writeFileSync('version-c/.flow1-portal-session.json', JSON.stringify(await ctx.storageState()));
+console.log('saved');
+await b.close();

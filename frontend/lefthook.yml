@@ -1,0 +1,15 @@
+# Git hooks for the frontend workspace (FE-0.02).
+# When the monorepo git repository is created, reference this file from the root
+# lefthook.yml (`extends: [frontend/lefthook.yml]`) or run `pnpm hooks:install` from here.
+pre-commit:
+  parallel: false
+  commands:
+    lint-staged:
+      run: pnpm exec lint-staged
+pre-push:
+  parallel: true
+  commands:
+    typecheck:
+      run: pnpm -r typecheck
+    test:
+      run: pnpm -r test

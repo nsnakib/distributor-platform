@@ -1,0 +1,20 @@
+ rank |  calls  | total_ms | mean_ms | max_ms | hit_pct |                                           query                                            
+------+---------+----------+---------+--------+---------+--------------------------------------------------------------------------------------------
+    1 |   80077 |  70769.0 |   0.884 |  69.40 |   100.0 | SELECT * FROM core.credit_check($1, uuidv7(), $2)
+    2 |  119898 |  54184.8 |   0.452 |  10.68 |   100.0 | SELECT id, sku, name FROM core.products WHERE tenant_id = $1 AND name ILIKE $2 AND status 
+    3 |   80077 |  50497.3 |   0.631 |  69.18 |   100.0 | SELECT $2 FROM core.retailer_balances rb WHERE rb.tenant_id = core.current_tenant_id() AND
+    4 |  199495 |  24750.1 |   0.124 |   6.88 |   100.0 | SELECT id, order_no, retailer_id, status, total_minor, created_at FROM core.orders WHERE t
+    5 |   32063 |  11456.2 |   0.357 |  21.36 |    99.9 | SELECT * FROM core.retailer_statement($1, current_date - $2, current_date)
+    6 |  120019 |  10346.8 |   0.086 |   7.69 |   100.0 | SELECT product_id, available FROM core.stock_balances WHERE tenant_id = $1 AND warehouse_i
+    7 |   64161 |   8740.6 |   0.136 |   4.00 |   100.0 | SELECT r.id, r.code, r.name FROM core.route_assignments a JOIN core.retailers r ON r.tenan
+    8 |   80077 |   7537.8 |   0.094 |   6.78 |   100.0 | SELECT r.credit_limit_minor, rb.balance_minor, coalesce(o.open_minor, $1)::bigint, (rb.bal
+    9 |   23842 |   7122.2 |   0.299 |  12.58 |   100.0 | SELECT * FROM core.dashboard_pending_work()
+   10 |   24064 |   6026.5 |   0.250 |  14.55 |    99.9 | SELECT * FROM core.dashboard_orders_by_status(now() - interval $1, now())
+   11 |   80058 |   4833.8 |   0.060 |   6.48 |    99.9 | SELECT id, order_no, status, total_minor, created_at FROM core.orders WHERE tenant_id = $1
+   12 | 2200747 |   4807.5 |   0.002 |   1.80 |         | SELECT nullif(current_setting($1, $2), $3)::uuid
+   13 |   24064 |   3965.0 |   0.165 |  12.79 |    99.9 | SELECT s.status, count(o.id), coalesce(sum(o.total_minor), $1)::bigint FROM unnest(ARRAY[$
+   14 |   23842 |   3949.5 |   0.166 |   4.31 |   100.0 | SELECT $1, count(*) FROM core.orders WHERE tenant_id = core.current_tenant_id() AND status
+   15 |   55910 |   3904.1 |   0.070 |  11.08 |    99.9 | SELECT id, movement_type, qty_base, on_hand_delta, created_at FROM core.stock_movements WH
+   16 |       1 |      0.8 |   0.750 |   0.75 |   100.0 | SELECT row_number() OVER (ORDER BY total_exec_time DESC) AS rank, calls, round(total_exec_
+(16 rows)
+

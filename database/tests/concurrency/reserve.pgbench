@@ -1,0 +1,4 @@
+-- Half the clients pass products in one order, half in the other: the function must still lock
+-- in canonical order, so no deadlock can occur.
+\set dir random(0, 1)
+SELECT test_support.concurrent_reserve(t, wh, CASE WHEN :dir = 0 THEN prods_desc ELSE prods_asc END, actor) FROM test_support.bench_params;

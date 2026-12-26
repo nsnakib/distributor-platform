@@ -1,0 +1,90 @@
+## Intro (file 00): Distributor Platform - product tour
+[CARD] What you will see | 1  Overview and dashboard
+   2  The retailer portal (phone)
+   3  Orders in the office
+   4  Warehouse picking
+   5  Dispatch and delivery, with offline mode
+   6  Money: payments, balances, statements
+   7  Closing
+     All screens are real, on a local test environment with demo data. Captions explain each step.
+   
+
+## Chapter 1 (file 01): Overview and dashboard
+[CARD] Chapter 1: Overview and dashboard | The owner's home screen, languages, notifications and the setup checklist.
+The owner signs in to the staff web app with e-mail and password
+The dashboard shows the day at a glance: orders, deliveries, orders on hold, open discrepancies
+Money figures too: what retailers owe, who is over their credit limit, payments waiting to be verified
+Charts and a pending-work list show what needs attention first
+The whole app works in English and in Bangla - one click switches every screen
+The bell collects notifications, for example orders that need approval
+A setup checklist guides a new distributor: warehouse, products, prices, routes, retailers, team, opening stock - then go live
+
+## Chapter 2 (file 05): The retailer portal
+[CARD] Chapter 2: The retailer portal | A shop owner orders from the phone: no password, prices and stock live.
+The retailer opens the portal on a phone. No password to remember: a 6-digit code arrives by SMS
+Signed in. The shop sees its own balance and credit, and can reorder in two taps
+The portal also speaks Bangla - one tap to switch, and back
+The catalogue shows the shop's own prices, units (cases and pieces) and whether stock is available
+Adding to the cart: 2 cases of Cola, 12 pieces of Biscuits and 1 case of Drinking water
+The cart shows prices, discounts and tax before anything is ordered
+Checkout: one tap places the order. If the network hiccups, a retry never creates it twice
+Order SO-000010 is placed and visible to the distributor immediately
+A second, smaller order from the same shop - it will become a second delivery stop
+The Orders tab lists every order with its live status
+Account: what the shop owes, its credit limit and how much credit is still available
+
+## Chapter 3 (file 06): Orders in the office
+[CARD] Chapter 3: Orders in the office | The distributor sees the retailer's orders at once, with checks and a full history.
+Back in the staff app, the owner signs in
+Both portal orders are already here, filterable by status, source, route and retailer
+Orders that exceed a credit limit, a discount cap, or look like duplicates wait under "On hold" for an approver
+Order detail: products with units, prices, tax and totals. It passed the credit and duplicate checks, so it was accepted automatically
+Every status change is kept in the order history
+
+## Chapter 4 (file 07): Warehouse picking
+[CARD] Chapter 4: Warehouse picking | Accepted orders become pick tasks; shortages are recorded, not hidden.
+A warehouse user signs in (here the owner, who can do every job)
+Every accepted order becomes a pick task, oldest first
+The picker records what was really taken from the shelf, line by line
+Biscuits: only 10 of 12 found - a short pick needs a reason
+All lines recorded. The missing quantity returns to available stock and is logged as a discrepancy
+The second order is picked and packed the same way, in full
+The Discrepancies screen lists the short pick, so stock differences are decided on, never lost
+
+## Chapter 5 (file 08): Dispatch and delivery
+[CARD] Chapter 5: Dispatch and delivery | Plan a trip, hand it to the driver, deliver - even without network.
+The dispatcher signs in
+Dispatch: plan a trip on a route, choose the driver and the packed orders to load
+Trip planned with two stops. Nothing leaves the warehouse until the trip is dispatched
+TR-000005 is dispatched: the orders are on the road and the stock has left the warehouse
+The driver uses the delivery app on a phone (an installable web app)
+The driver signs in with a phone number and an SMS code
+The trip appears with two stops, one per order. The app keeps working when the network does not
+First stop: for each product the driver confirms delivered, short or refused. Here everything arrives
+Delivery confirmed. The system posts the invoice automatically
+The driver also collects BDT 1,000 in cash on the spot; the office verifies it later
+Second stop: the van is in a basement with no signal - the phone goes offline
+The delivery is saved on the phone and marked "Waiting to sync". Nothing is lost
+Signal is back: the phone sends the saved delivery by itself, with a key so it can never be applied twice
+Synced: the offline delivery now has its invoice too
+All stops are done. Back at the depot the driver reports the trip as returned, and the warehouse checks the goods in
+
+## Chapter 6 (file 10): Money: payments, balances, statements
+[CARD] Chapter 6: Money: payments, balances, statements | Deliveries become receivables; payments are verified and reduce the balance.
+Back office: the owner signs in
+Receivables: Demo Shop now owes the value of both delivered invoices, shown against its credit limit
+The cash the driver collected waits here for verification by a second person - not the collector
+Verified: the payment is posted to the retailer's ledger and reduces what the shop owes
+The accountant can also record a payment received, for example a bank transfer
+The balance has dropped after the payments
+The statement lists every invoice and payment with a running balance
+The audit log records who did what and when - orders, payments, stock
+And the retailer sees the same facts on the phone
+Both orders show their final status - one reads "some items not delivered" because of the short pick
+Account: the balance owed after the delivery and the payments
+The retailer's own statement matches the distributor's ledger
+
+## Closing (file 12): Closing
+[CARD] What you saw | A retailer's phone order, warehouse picking, dispatch, an offline-capable delivery app, payments, balances, statements and an audit trail - one connected flow.
+[CARD] Honest status | Demo on local test data. Not yet deployed; load and security testing still to do.
+

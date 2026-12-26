@@ -1,0 +1,29 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Build output and caches
+backend/build/
+backend/.gradle/
+backend/.jqwik-database
+.gradle/
+node_modules/
+dist/
+coverage/
+.venv/
+__pycache__/
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+
+# Large demo videos (share these through a GitHub Release or Drive instead)
+demo-video/output/
+demo-video/version-c/
+*.mp4
+*.webm
+
+# Generated bundle (can be rebuilt from .doc-sources)
+development-team-docs.zip

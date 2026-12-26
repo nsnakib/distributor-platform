@@ -1,0 +1,29 @@
+-- DB-9.01 mixed workload: one API-shaped transaction per pgbench transaction, random tenant,
+-- tenant context set exactly like the backend (set_config(..., true) inside the transaction).
+\set k random(1, 100)
+\set op random(1, 100)
+SELECT tenant, retailer, warehouse, product, rep FROM perf.tp WHERE k = :k \gset
+BEGIN;
+SELECT set_config('app.tenant_id', ':tenant', true);
+\if :op <= 25
+SELECT id, order_no, retailer_id, status, total_minor, created_at FROM core.orders WHERE tenant_id = ':tenant' AND status = 'DELIVERED' ORDER BY created_at DESC, id DESC LIMIT 50;
+\elif :op <= 40
+SELECT id, sku, name FROM core.products WHERE tenant_id = ':tenant' AND name ILIKE '%rice%' AND status = 'ACTIVE' ORDER BY name LIMIT 20;
+\elif :op <= 55
+SELECT product_id, available FROM core.stock_balances WHERE tenant_id = ':tenant' AND warehouse_id = ':warehouse' ORDER BY product_id LIMIT 50;
+\elif :op <= 65
+SELECT * FROM core.credit_check(':retailer', uuidv7(), 100000);
+\elif :op <= 75
+SELECT id, order_no, status, total_minor, created_at FROM core.orders WHERE tenant_id = ':tenant' AND retailer_id = ':retailer' ORDER BY created_at DESC LIMIT 20;
+\elif :op <= 83
+SELECT r.id, r.code, r.name FROM core.route_assignments a JOIN core.retailers r ON r.tenant_id = a.tenant_id AND r.route_id = a.route_id WHERE a.tenant_id = ':tenant' AND a.user_id = ':rep' AND a.valid_to IS NULL ORDER BY r.name LIMIT 200;
+\elif :op <= 90
+SELECT id, movement_type, qty_base, on_hand_delta, created_at FROM core.stock_movements WHERE tenant_id = ':tenant' AND product_id = ':product' AND warehouse_id = ':warehouse' ORDER BY created_at DESC LIMIT 50;
+\elif :op <= 94
+SELECT * FROM core.retailer_statement(':retailer', current_date - 90, current_date);
+\elif :op <= 97
+SELECT * FROM core.dashboard_orders_by_status(now() - interval '1 day', now());
+\else
+SELECT * FROM core.dashboard_pending_work();
+\endif
+COMMIT;

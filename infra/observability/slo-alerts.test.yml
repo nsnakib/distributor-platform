@@ -1,0 +1,96 @@
+# Unit tests for slo-alerts.yml with synthetic series (no live system involved):
+#   promtool test rules slo-alerts.test.yml
+# They prove the burn-rate expressions and the minimum-traffic guard, nothing about real traffic.
+rule_files:
+  - slo-alerts.yml
+evaluation_interval: 1m
+
+tests:
+  # 10% of requests fail for 2 hours: above 14.4x (7.2%) on the 1h and 5m windows -> page.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="api",instance="a",method="GET",uri="/api/v1/orders",status="200"}'
+        values: '0+540x180'
+      - series: 'http_server_requests_seconds_count{job="api",instance="a",method="GET",uri="/api/v1/orders",status="500"}'
+        values: '0+60x180'
+    promql_expr_test:
+      - expr: ALERTS{alertname="SloAvailabilityBurn14", alertstate="firing"}
+        eval_time: 100m
+        exp_samples:
+          - labels: 'ALERTS{alertname="SloAvailabilityBurn14", alertstate="firing", severity="page", slo="availability", burn_rate="14.4x", team="platform"}'
+            value: 1
+      - expr: ALERTS{alertname="SloAvailabilityBurn6", alertstate="firing"}
+        eval_time: 100m
+        exp_samples:
+          - labels: 'ALERTS{alertname="SloAvailabilityBurn6", alertstate="firing", severity="page", slo="availability", burn_rate="6x", team="platform"}'
+            value: 1
+
+  # 0.1% of requests fail: far below every threshold -> nothing fires.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="api",instance="a",method="GET",uri="/api/v1/orders",status="200"}'
+        values: '0+599x180'
+      - series: 'http_server_requests_seconds_count{job="api",instance="a",method="GET",uri="/api/v1/orders",status="500"}'
+        values: '0+1x180'
+    promql_expr_test:
+      - expr: ALERTS{slo="availability", alertstate="firing"}
+        eval_time: 100m
+        exp_samples: []
+
+  # 100% failures but only 1 request per hour: the minimum-traffic guard keeps it quiet.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="api",instance="a",method="GET",uri="/api/v1/orders",status="500"}'
+        values: '0+0.0167x180'
+    promql_expr_test:
+      - expr: ALERTS{slo="availability", alertstate="firing"}
+        eval_time: 100m
+        exp_samples: []
+
+  # Reads: 80% faster than 300 ms for 3 hours. Slow ratio 20% > 3x * 5% = 15% on the 1d and 2h windows -> ticket.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="api",instance="a",method="GET",uri="/api/v1/orders",status="200"}'
+        values: '0+600x240'
+      - series: 'http_server_requests_seconds_bucket{job="api",instance="a",method="GET",uri="/api/v1/orders",status="200",le="0.3"}'
+        values: '0+480x240'
+      - series: 'http_server_requests_seconds_bucket{job="api",instance="a",method="GET",uri="/api/v1/orders",status="200",le="+Inf"}'
+        values: '0+600x240'
+    promql_expr_test:
+      - expr: ALERTS{alertname="SloReadLatencyBurn3", alertstate="firing"}
+        eval_time: 200m
+        exp_samples:
+          - labels: 'ALERTS{alertname="SloReadLatencyBurn3", alertstate="firing", severity="ticket", slo="readlatency", burn_rate="3x", team="platform"}'
+            value: 1
+      - expr: ALERTS{alertname="SloReadLatencyBurn14", alertstate="firing"}
+        eval_time: 200m
+        exp_samples: []
+
+  # Import and export routes are excluded from the latency SLI even when slow.
+  - interval: 1m
+    input_series:
+      - series: 'http_server_requests_seconds_count{job="api",instance="a",method="POST",uri="/api/v1/imports/{type}",status="202"}'
+        values: '0+600x240'
+      - series: 'http_server_requests_seconds_bucket{job="api",instance="a",method="POST",uri="/api/v1/imports/{type}",status="202",le="0.5"}'
+        values: '0+0x240'
+      - series: 'http_server_requests_seconds_bucket{job="api",instance="a",method="POST",uri="/api/v1/imports/{type}",status="202",le="+Inf"}'
+        values: '0+600x240'
+    promql_expr_test:
+      - expr: ALERTS{slo="writelatency", alertstate="firing"}
+        eval_time: 200m
+        exp_samples: []
+
+  # Outbox dead letters: ticket for any, page for a burst.
+  - interval: 1m
+    input_series:
+      - series: 'outbox_dead_letters_total{job="api",instance="a"}'
+        values: '0+0x10 3+0x20'
+    promql_expr_test:
+      - expr: ALERTS{alertname="OutboxDeadLetters", alertstate="firing"}
+        eval_time: 15m
+        exp_samples:
+          - labels: 'ALERTS{alertname="OutboxDeadLetters", alertstate="firing", severity="ticket", team="platform"}'
+            value: 1
+      - expr: ALERTS{alertname="OutboxDeadLettersBurst", alertstate="firing"}
+        eval_time: 15m
+        exp_samples: []

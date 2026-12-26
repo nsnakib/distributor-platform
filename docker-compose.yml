@@ -1,0 +1,100 @@
+# Local development environment (DB-0.01).
+# Usage:  cp .env.example .env   (optional; every value has a local default)
+#         docker compose up -d
+#         docker compose run --rm flyway migrate
+# Local only: passwords here are not secrets. Production cells are created by Terraform.
+name: distributor
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:-postgres-local-only}
+      DB_NAME: ${DB_NAME:-distributor}
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:-migrator-local}
+      APP_PASSWORD: ${APP_PASSWORD:-app-local}
+      OUTBOX_RELAY_PASSWORD: ${OUTBOX_RELAY_PASSWORD:-outbox-relay-local}
+      MAINTENANCE_PASSWORD: ${MAINTENANCE_PASSWORD:-maintenance-local}
+      PLATFORM_CONSOLE_PASSWORD: ${PLATFORM_CONSOLE_PASSWORD:-platform-console-local}
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - track_io_timing=on
+      - -c
+      - max_connections=200
+      - -c
+      - log_min_duration_statement=500
+      - -c
+      - log_lock_waits=on
+      - -c
+      - deadlock_timeout=1s
+      # WAL archiving to the data volume: the local stand-in for RDS continuous backup / pgBackRest,
+      # used by the PITR restore drill (database/scripts/restore_drill.sh).
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=mkdir -p /var/lib/postgresql/wal_archive && test ! -f /var/lib/postgresql/wal_archive/%f && cp %p /var/lib/postgresql/wal_archive/%f
+      - -c
+      - archive_timeout=60
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql            # PostgreSQL 18 image keeps data under 18/docker
+      - ./database/bootstrap:/bootstrap:ro
+      - ./database/bootstrap/docker-init.sh:/docker-entrypoint-initdb.d/00-bootstrap.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${DB_NAME:-distributor}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  flyway:
+    image: flyway/flyway:11
+    profiles: ["tools"]                       # only runs on demand: docker compose run --rm flyway migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/${FLYWAY_DB:-distributor}
+      FLYWAY_USER: migrator
+      FLYWAY_PASSWORD: ${MIGRATOR_PASSWORD:-migrator-local}
+      FLYWAY_SCHEMAS: core
+      FLYWAY_DEFAULT_SCHEMA: core
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_VALIDATE_ON_MIGRATE: "true"
+      FLYWAY_CLEAN_DISABLED: ${FLYWAY_CLEAN_DISABLED:-true}
+      FLYWAY_CONNECT_RETRIES: "10"
+    volumes:
+      - ./backend/src/main/resources/db/migration:/flyway/sql:ro
+
+  mailpit:                                    # SMTP sink: smtp localhost:1025, UI http://localhost:8025
+    image: axllent/mailpit:v1.27
+    ports:
+      - "${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_UI_PORT:-8025}:8025"
+
+  sms-sink:                                   # fake SMS gateway: logs every request, answers 200
+    image: mendhak/http-https-echo:37
+    environment:
+      HTTP_PORT: 8080
+    ports:
+      - "${SMS_SINK_PORT:-8081}:8080"
+
+  object-storage:                             # S3-compatible store (MinIO images are no longer published)
+    image: adobe/s3mock:4.7.0
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: imports,exports,proofs,archive
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /data
+    ports:
+      - "${S3_PORT:-9090}:9090"
+    volumes:
+      - s3data:/data
+
+volumes:
+  pgdata:
+  s3data:

@@ -1,0 +1,22 @@
+# Integration tests: fixed host names, generated keys, recording SMS/e-mail fakes (see TestBeans).
+logging:
+  structured:
+    format:
+      console: ""
+  level:
+    root: WARN
+app:
+  hosts:
+    staff-domain: app.test
+    portal-domain: shop.test
+    console-host: console.test
+    public-scheme: https
+  security:
+    generate-dev-keys: true
+    otp-pepper: test-otp-pepper
+    totp-encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+  sms:
+    primary-url: http://127.0.0.1:9/sms/primary
+    fallback-url: http://127.0.0.1:9/sms/fallback
+  jobs:
+    auth-cleanup-cron: "-"

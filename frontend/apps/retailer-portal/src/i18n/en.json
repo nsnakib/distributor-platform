@@ -1,0 +1,330 @@
+{
+  "portal": {
+    "title": "Shop",
+    "address": "Your shop address: {host}",
+    "signedOutElsewhere": "You signed out in another tab.",
+    "login": {
+      "title": "Sign in with your phone",
+      "subtitle": "We'll text you a 6-digit code.",
+      "notRegistered": "Not registered yet? Ask your distributor to add you.",
+      "verifyTitle": "Enter your code",
+      "codeHint": "Enter the 6-digit code from the text message.",
+      "attemptsLeft": "{n, plural, one {# try left} other {# tries left}} before this code is locked.",
+      "tryAgainIn": "Try again in {time}"
+    },
+    "nav": {
+      "label": "Main menu",
+      "catalogue": "Catalogue",
+      "cart": "Cart",
+      "orders": "Orders",
+      "account": "Account",
+      "cartCount": "{count, plural, one {# item in the cart} other {# items in the cart}}"
+    },
+    "offline": {
+      "banner": "You're offline. You can read what is already loaded; ordering and sending wait until you're back online.",
+      "title": "No connection",
+      "body": "We can't reach the shop right now. Check your connection and try again.",
+      "addDisabled": "Connect to the internet to add items.",
+      "checkoutDisabled": "Connect to the internet to place your order.",
+      "sendDisabled": "Connect to the internet to send this."
+    },
+    "status": {
+      "SUBMITTED": "Placed",
+      "UNDER_REVIEW": "Under review",
+      "ACCEPTED": "Confirmed",
+      "REJECTED": "Not accepted",
+      "PICKING": "Being packed",
+      "PACKED": "Being packed",
+      "DISPATCHED": "On the way",
+      "DELIVERED": "Delivered",
+      "PARTIALLY_DELIVERED": "Delivered (some items not delivered)",
+      "DELIVERY_FAILED": "Delivery not completed",
+      "CANCELLED": "Cancelled"
+    },
+    "availability": {
+      "IN_STOCK": "In stock",
+      "LOW": "Low stock",
+      "OUT": "Out of stock"
+    },
+    "scheme": {
+      "heading": "Offers",
+      "buyGet": "Buy {buy} get {free} free",
+      "percent": "{percent} off",
+      "flat": "{amount} off each",
+      "min": "from {qty} {unit}"
+    },
+    "stepper": {
+      "decrease": "Fewer: {name}",
+      "increase": "More: {name}",
+      "quantity": "Quantity: {name}"
+    },
+    "home": {
+      "greeting": "Hello, {name}",
+      "subtitle": "You're signed in to this shop.",
+      "shop": "Shopping at {shop}, supplied by {distributor}.",
+      "browse": "Browse the catalogue",
+      "reorderLast": "Order the same as last time",
+      "recent": "Recent orders",
+      "allOrders": "See all orders",
+      "signOut": "Sign out"
+    },
+    "catalogue": {
+      "title": "Catalogue",
+      "searchLabel": "Search products by name or code",
+      "searchPlaceholder": "Search products",
+      "clearSearch": "Clear search",
+      "categories": "Categories",
+      "subcategories": "Sub-categories",
+      "allCategories": "All",
+      "resultCount": "{count, plural, one {# product shown} other {# products shown}}",
+      "empty": "No products yet",
+      "noMatches": "No products found",
+      "noMatchesBody": "Try a different word or clear the filters.",
+      "noPrice": "Price not available",
+      "unit": "Sold by",
+      "unitFactor": "{unit} (= {factor} {base})",
+      "add": "Add to cart",
+      "addNamed": "Add to cart: {name}",
+      "inCart": "In your cart",
+      "viewCart": "{count, plural, one {View cart (# item)} other {View cart (# items)}}"
+    },
+    "cart": {
+      "title": "Your cart",
+      "emptyTitle": "Your cart is empty",
+      "emptyBody": "Add products from the catalogue and they will wait here.",
+      "browse": "Browse the catalogue",
+      "freeLine": "Free: {qty} × {name}",
+      "schemeDiscount": "{name}: you save {amount}",
+      "remove": "Remove",
+      "removeNamed": "Remove {name} from the cart",
+      "unavailableTitle": "Not available right now",
+      "unavailable": {
+        "NO_PRICE": "This product has no price for your shop. Remove it or ask your distributor.",
+        "UNAVAILABLE": "This product can't be ordered right now. Remove it to continue."
+      },
+      "skipped": "{count, plural, one {# product is no longer available and was left out.} other {# products are no longer available and were left out.}}",
+      "totals": "Totals",
+      "subtotal": "Items",
+      "discount": "Discount",
+      "tax": "Tax",
+      "total": "Total",
+      "taxIncluded": "Prices include tax.",
+      "saving": "Saving your cart…",
+      "checkout": "Go to checkout",
+      "clear": "Empty the cart",
+      "clearTitle": "Empty the cart?",
+      "clearBody": "All items will be removed from your cart.",
+      "clearConfirm": "Empty the cart",
+      "conflictFinal": "Your cart was changed somewhere else (for example on another phone). We loaded the latest cart; check it and make your change again."
+    },
+    "checkout": {
+      "title": "Place your order",
+      "summary": "Your order",
+      "note": "Note for your distributor",
+      "noteHint": "Optional, up to {max} characters.",
+      "reduceLabel": "If something is short, order what is in stock",
+      "reduceHint": "When this is on and an item has less stock than you asked for, we order the amount that is available and tell you which items were lowered. When it is off, the order is not placed and we show you what is short.",
+      "place": "Place order",
+      "tryAgain": "Try again",
+      "unsure": "We couldn't confirm your order. Tap the button again; your order will not be placed twice.",
+      "editCart": "Edit cart",
+      "shortTitle": "Some items are not available in the quantity you wanted",
+      "shortBody": "Nothing was ordered yet. You can order what is available now, or change your cart.",
+      "shortLine": "{name}: you asked for {wanted}, only {available} available",
+      "orderAvailable": "Order what's available"
+    },
+    "placed": {
+      "title": "Order placed",
+      "orderNumber": "Order number",
+      "underReview": "Under review. Your distributor will confirm this order soon.",
+      "reducedTitle": "Some quantities were lowered",
+      "reducedLine": "{name}: you asked for {wanted}, we ordered {got}",
+      "freeReduced": "You'll get fewer free items than shown, because stock is limited.",
+      "nextTitle": "What happens next",
+      "next1": "Your distributor confirms the order.",
+      "next2": "Your items are packed and put on a delivery vehicle.",
+      "next3": "You can follow every step in Orders. Pay on delivery or later, as agreed with your distributor.",
+      "track": "Track this order",
+      "continue": "Keep shopping"
+    },
+    "orders": {
+      "title": "Orders",
+      "filter": "Filter by status",
+      "invoices": "Invoices",
+      "emptyTitle": "No orders yet",
+      "emptyBody": "When you place an order, you'll follow it here.",
+      "noneFiltered": "No orders with this status",
+      "noNumber": "Order",
+      "reorder": "Order again",
+      "reorderNamed": "Order again: {no}"
+    },
+    "order": {
+      "heading": "Order",
+      "tracking": "Where is my order?",
+      "timeline": "Order progress",
+      "upcoming": "next",
+      "reason": "Reason",
+      "deliveryDate": "Delivery day: {date}",
+      "delivery": "Delivery",
+      "invoice": "Invoice",
+      "items": "Items",
+      "free": "free",
+      "requestReturn": "Request a return",
+      "cancel": "Cancel this order",
+      "cancelTitle": "Cancel this order?",
+      "cancelBody": "The order has not been confirmed yet. If you cancel, it will not be delivered.",
+      "cancelConfirm": "Yes, cancel the order",
+      "cancelKeep": "Keep the order",
+      "cancelled": "The order was cancelled."
+    },
+    "invoices": {
+      "title": "Invoices",
+      "empty": "No invoices yet",
+      "emptyBody": "An invoice appears here after a delivery.",
+      "forOrder": "For order {no}"
+    },
+    "account": {
+      "title": "Account",
+      "links": "More",
+      "balanceTitle": "Your balance",
+      "owe": "You owe {amount}",
+      "credit": "Credit in your favour: {amount}",
+      "settled": "Nothing owed",
+      "creditLimit": "Credit limit",
+      "availableCredit": "Credit available",
+      "lastPayment": "Last payment",
+      "statement": "See the statement",
+      "hiddenTitle": "This is not available for your shop."
+    },
+    "statement": {
+      "title": "Statement",
+      "from": "From",
+      "to": "To",
+      "rangeInvalid": "The start date must not be after the end date.",
+      "opening": "Balance at the start",
+      "closing": "Balance at the end",
+      "empty": "No entries in these dates.",
+      "running": "Balance {amount}",
+      "type": {
+        "OPENING_BALANCE": "Opening balance",
+        "INVOICE": "Invoice",
+        "PAYMENT": "Payment",
+        "CREDIT_NOTE": "Credit note",
+        "ADJUSTMENT": "Adjustment"
+      }
+    },
+    "payments": {
+      "title": "My payments",
+      "iPaid": "I paid",
+      "empty": "No payments sent yet",
+      "emptyBody": "After you pay, tap “I paid” and send the reference.",
+      "pendingNote": "Your distributor is checking this. Your balance changes after they confirm it.",
+      "rejectedBecause": "Your distributor did not accept this: {reason}",
+      "status": {
+        "PENDING_VERIFICATION": "Being checked",
+        "VERIFIED": "Confirmed",
+        "REJECTED": "Not accepted"
+      },
+      "method": {
+        "BANK_TRANSFER": "Bank transfer",
+        "MOBILE_WALLET": "Mobile wallet",
+        "CASH": "Cash",
+        "CHEQUE": "Cheque"
+      },
+      "newTitle": "I paid",
+      "newIntro": "Tell your distributor about a payment you made by bank or mobile wallet. Cash or cheques you hand to a driver or sales representative are recorded by them.",
+      "amount": "Amount paid",
+      "methodLabel": "How did you pay?",
+      "reference": "Transaction reference",
+      "referenceHint": "The reference or transaction number from your bank or wallet.",
+      "paidOn": "Date paid",
+      "afterVerify": "Your balance changes after your distributor verifies this payment.",
+      "send": "Send to distributor",
+      "sent": "Payment sent. Your distributor will check it.",
+      "duplicateReference": "This reference was already sent. Check the number, or look in your payments list.",
+      "issue": {
+        "amount": "Enter an amount greater than zero.",
+        "reference": "Enter the transaction reference.",
+        "date": "Choose a date that is today or earlier."
+      }
+    },
+    "returns": {
+      "title": "My returns",
+      "request": "Request a return",
+      "empty": "No returns yet",
+      "emptyBody": "If something arrived damaged or wrong, you can ask to return it.",
+      "forOrder": "Order {no}",
+      "status": {
+        "REQUESTED": "Requested",
+        "APPROVED": "Approved, waiting for pickup",
+        "REJECTED": "Not accepted",
+        "RECEIVED": "Received"
+      },
+      "rejectedBecause": "Reason: {reason}",
+      "pickupNote": "Your driver or sales representative collects the goods on the next visit.",
+      "credit": "Credit note value: {amount}",
+      "newTitle": "Request a return",
+      "chooseOrder": "Which delivery is it from?",
+      "chooseOrderPlaceholder": "Choose an order",
+      "noDelivered": "Nothing to return yet",
+      "noDeliveredBody": "You can ask to return items once an order has been delivered.",
+      "whichItems": "Which items?",
+      "ordered": "Ordered: {qty} {unit} ({base} single items)",
+      "qtyHint": "single items to return",
+      "condition": "Condition",
+      "conditionGood": "Good (not damaged)",
+      "conditionDamaged": "Damaged",
+      "reasonLabel": "Why are you returning it?",
+      "reasonPlaceholder": "Choose a reason",
+      "reason": {
+        "DAMAGED": "Damaged",
+        "EXPIRED": "Expired",
+        "WRONG_ITEM": "Wrong item",
+        "SHORT_DELIVERED": "Short delivered",
+        "OTHER": "Other"
+      },
+      "issue": {
+        "lines": "Choose at least one item and how many to return.",
+        "reason": "Choose a reason."
+      },
+      "submit": "Send return request",
+      "sent": "Return requested. We'll let you know when it's approved.",
+      "windowClosedDays": "Returns are only accepted within {days, plural, one {# day} other {# days}} after delivery, and that time has passed. Please call your distributor."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "link": "Notifications",
+      "empty": "No notifications yet",
+      "emptyBody": "News about your orders will appear here.",
+      "unread": "new"
+    },
+    "health": {
+      "title": "Status",
+      "apiVersion": "API version",
+      "build": "Build",
+      "app": "App version",
+      "unreachable": "The service is unreachable"
+    }
+  },
+  "errors": {
+    "codes": {
+      "OTP_DAILY_CAP_REACHED": "We can't send codes right now. Please call your distributor.",
+      "SMS_DELIVERY_FAILED": "We can't send codes right now. Please call your distributor.",
+      "CART_VERSION_CONFLICT": "Your cart changed since you last looked at it. We loaded the latest one; check it and try again.",
+      "CART_EMPTY": "Your cart is empty. Add a product first.",
+      "STOCK_INSUFFICIENT": "Some items are not available in the quantity you wanted.",
+      "ORDER_INVALID_TRANSITION": "This order has already moved on, so this can't be done. The latest status is shown.",
+      "ORDER_NO_PRICE": "A product in your cart has no price for your shop. Remove it or call your distributor.",
+      "ORDER_PRODUCT_INACTIVE": "A product in your cart can't be ordered any more. Remove it and try again.",
+      "ORDER_RETAILER_BLOCKED": "Your shop can't place orders right now. Please call your distributor.",
+      "RETURN_WINDOW_EXPIRED": "Returns for this order are closed. Please call your distributor.",
+      "RETURN_QUANTITY_EXCEEDS_DELIVERED": "You are returning more than was delivered. Lower the quantity and try again.",
+      "RETURN_ORDER_NOT_DELIVERED": "You can only return items from an order that was delivered.",
+      "PAYMENT_AMOUNT_INVALID": "The amount is not valid. Enter an amount greater than zero.",
+      "PAYMENT_METHOD_NOT_ALLOWED": "This way of paying can't be used here. Choose another.",
+      "RATE_LIMITED": "Too many tries. Please wait {time} and try again.",
+      "OTP_RATE_LIMITED": "Too many tries. Please wait {time} and try again.",
+      "PERMISSION_DENIED": "You can't do this with your account. Please call your distributor."
+    }
+  }
+}

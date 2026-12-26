@@ -1,0 +1,478 @@
+# SLO recording and burn-rate alert rules (PQ-9.03). Policy and rationale: .doc-sources/docs/operations/slos-and-alerting.md
+#
+# Source metrics (Micrometer, scraped from the API's /actuator/prometheus; all HTTP series are
+# http_server_requests_seconds_*, labels method, status, uri (route template), outcome):
+#   availability SLI: requests whose status is not 5xx            (works today once the endpoint is scraped)
+#   latency SLIs:     share of requests faster than 300 ms (reads) / 500 ms (writes)
+#                     needs histogram buckets at exactly 0.3 and 0.5 seconds, which the API does NOT publish yet:
+#                     management.metrics.distribution.slo.http.server.requests=100ms,300ms,500ms,1s,2s
+#                     (slos-and-alerting.md section 6). Until then the latency rules produce no data and never fire.
+# Assumptions: scrape job name "api" (change SEL below if different); one Prometheus per cell, so no cell label here.
+# Not loaded into a running Prometheus. Checked with promtool (see infra/observability/README.md).
+groups:
+  - name: slo-availability-recording
+    interval: 30s
+    rules:
+      - record: sli:http_requests:rate5m
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*"}[5m]))
+      - record: sli:http_errors:rate5m
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", status=~"5.."}[5m])) or vector(0)
+      - record: sli:http_error_ratio:rate5m
+        expr: sli:http_errors:rate5m / (sli:http_requests:rate5m > 0)
+      - record: sli:http_requests:rate30m
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*"}[30m]))
+      - record: sli:http_errors:rate30m
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", status=~"5.."}[30m])) or vector(0)
+      - record: sli:http_error_ratio:rate30m
+        expr: sli:http_errors:rate30m / (sli:http_requests:rate30m > 0)
+      - record: sli:http_requests:rate1h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*"}[1h]))
+      - record: sli:http_errors:rate1h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", status=~"5.."}[1h])) or vector(0)
+      - record: sli:http_error_ratio:rate1h
+        expr: sli:http_errors:rate1h / (sli:http_requests:rate1h > 0)
+      - record: sli:http_requests:rate2h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*"}[2h]))
+      - record: sli:http_errors:rate2h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", status=~"5.."}[2h])) or vector(0)
+      - record: sli:http_error_ratio:rate2h
+        expr: sli:http_errors:rate2h / (sli:http_requests:rate2h > 0)
+      - record: sli:http_requests:rate6h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*"}[6h]))
+      - record: sli:http_errors:rate6h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", status=~"5.."}[6h])) or vector(0)
+      - record: sli:http_error_ratio:rate6h
+        expr: sli:http_errors:rate6h / (sli:http_requests:rate6h > 0)
+      - record: sli:http_requests:rate1d
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*"}[1d]))
+      - record: sli:http_errors:rate1d
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", status=~"5.."}[1d])) or vector(0)
+      - record: sli:http_error_ratio:rate1d
+        expr: sli:http_errors:rate1d / (sli:http_requests:rate1d > 0)
+      - record: sli:http_requests:rate3d
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*"}[3d]))
+      - record: sli:http_errors:rate3d
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", status=~"5.."}[3d])) or vector(0)
+      - record: sli:http_error_ratio:rate3d
+        expr: sli:http_errors:rate3d / (sli:http_requests:rate3d > 0)
+  - name: slo-latency-read-recording
+    interval: 30s
+    rules:
+      - record: sli:http_read_requests:rate5m
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD"}[5m]))
+      - record: sli:http_read_slow_ratio:rate5m
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD", le="0.3"}[5m]))
+            / (sli:http_read_requests:rate5m > 0)
+          )
+      - record: sli:http_read_requests:rate30m
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD"}[30m]))
+      - record: sli:http_read_slow_ratio:rate30m
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD", le="0.3"}[30m]))
+            / (sli:http_read_requests:rate30m > 0)
+          )
+      - record: sli:http_read_requests:rate1h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD"}[1h]))
+      - record: sli:http_read_slow_ratio:rate1h
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD", le="0.3"}[1h]))
+            / (sli:http_read_requests:rate1h > 0)
+          )
+      - record: sli:http_read_requests:rate2h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD"}[2h]))
+      - record: sli:http_read_slow_ratio:rate2h
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD", le="0.3"}[2h]))
+            / (sli:http_read_requests:rate2h > 0)
+          )
+      - record: sli:http_read_requests:rate6h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD"}[6h]))
+      - record: sli:http_read_slow_ratio:rate6h
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD", le="0.3"}[6h]))
+            / (sli:http_read_requests:rate6h > 0)
+          )
+      - record: sli:http_read_requests:rate1d
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD"}[1d]))
+      - record: sli:http_read_slow_ratio:rate1d
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD", le="0.3"}[1d]))
+            / (sli:http_read_requests:rate1d > 0)
+          )
+      - record: sli:http_read_requests:rate3d
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD"}[3d]))
+      - record: sli:http_read_slow_ratio:rate3d
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"GET|HEAD", le="0.3"}[3d]))
+            / (sli:http_read_requests:rate3d > 0)
+          )
+  - name: slo-latency-write-recording
+    interval: 30s
+    rules:
+      - record: sli:http_write_requests:rate5m
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE"}[5m]))
+      - record: sli:http_write_slow_ratio:rate5m
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE", le="0.5"}[5m]))
+            / (sli:http_write_requests:rate5m > 0)
+          )
+      - record: sli:http_write_requests:rate30m
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE"}[30m]))
+      - record: sli:http_write_slow_ratio:rate30m
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE", le="0.5"}[30m]))
+            / (sli:http_write_requests:rate30m > 0)
+          )
+      - record: sli:http_write_requests:rate1h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE"}[1h]))
+      - record: sli:http_write_slow_ratio:rate1h
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE", le="0.5"}[1h]))
+            / (sli:http_write_requests:rate1h > 0)
+          )
+      - record: sli:http_write_requests:rate2h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE"}[2h]))
+      - record: sli:http_write_slow_ratio:rate2h
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE", le="0.5"}[2h]))
+            / (sli:http_write_requests:rate2h > 0)
+          )
+      - record: sli:http_write_requests:rate6h
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE"}[6h]))
+      - record: sli:http_write_slow_ratio:rate6h
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE", le="0.5"}[6h]))
+            / (sli:http_write_requests:rate6h > 0)
+          )
+      - record: sli:http_write_requests:rate1d
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE"}[1d]))
+      - record: sli:http_write_slow_ratio:rate1d
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE", le="0.5"}[1d]))
+            / (sli:http_write_requests:rate1d > 0)
+          )
+      - record: sli:http_write_requests:rate3d
+        expr: sum(rate(http_server_requests_seconds_count{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE"}[3d]))
+      - record: sli:http_write_slow_ratio:rate3d
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_bucket{job="api", uri=~"/api/v1/.*", uri!~"/api/v1/(imports|exports).*", method=~"POST|PUT|PATCH|DELETE", le="0.5"}[3d]))
+            / (sli:http_write_requests:rate3d > 0)
+          )
+  - name: slo-burn-rate-alerts
+    interval: 1m
+    rules:
+      - alert: SloAvailabilityBurn14
+        expr: |
+          sli:http_error_ratio:rate1h > 0.072
+          and sli:http_error_ratio:rate5m > 0.072
+          and sli:http_requests:rate1h * 3600 >= 50
+        for: 2m
+        labels:
+          severity: page
+          slo: availability
+          burn_rate: "14.4x"
+          team: platform
+        annotations:
+          summary: "Availability: burning the 30-day error budget 14.4x too fast (1h and 5m windows)"
+          description: >-
+            availability (non-5xx), SLO 99.5% / 30 days. The 1h window ratio is {{ $value | humanizePercentage }} against a threshold of 7.2%
+            (14.4x the allowed rate of 0.5%), and the 5m window confirms it is still happening.
+            At this rate the monthly budget is gone in 2.1 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloAvailabilityBurn6
+        expr: |
+          sli:http_error_ratio:rate6h > 0.03
+          and sli:http_error_ratio:rate30m > 0.03
+          and sli:http_requests:rate6h * 21600 >= 50
+        for: 15m
+        labels:
+          severity: page
+          slo: availability
+          burn_rate: "6x"
+          team: platform
+        annotations:
+          summary: "Availability: burning the 30-day error budget 6x too fast (6h and 30m windows)"
+          description: >-
+            availability (non-5xx), SLO 99.5% / 30 days. The 6h window ratio is {{ $value | humanizePercentage }} against a threshold of 3%
+            (6x the allowed rate of 0.5%), and the 30m window confirms it is still happening.
+            At this rate the monthly budget is gone in 5.0 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloAvailabilityBurn3
+        expr: |
+          sli:http_error_ratio:rate1d > 0.015
+          and sli:http_error_ratio:rate2h > 0.015
+          and sli:http_requests:rate1d * 86400 >= 50
+        for: 1h
+        labels:
+          severity: ticket
+          slo: availability
+          burn_rate: "3x"
+          team: platform
+        annotations:
+          summary: "Availability: burning the 30-day error budget 3x too fast (1d and 2h windows)"
+          description: >-
+            availability (non-5xx), SLO 99.5% / 30 days. The 1d window ratio is {{ $value | humanizePercentage }} against a threshold of 1.5%
+            (3x the allowed rate of 0.5%), and the 2h window confirms it is still happening.
+            At this rate the monthly budget is gone in 10.0 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloAvailabilityBurn1
+        expr: |
+          sli:http_error_ratio:rate3d > 0.005
+          and sli:http_error_ratio:rate6h > 0.005
+          and sli:http_requests:rate3d * 259200 >= 50
+        for: 3h
+        labels:
+          severity: ticket
+          slo: availability
+          burn_rate: "1x"
+          team: platform
+        annotations:
+          summary: "Availability: burning the 30-day error budget 1x too fast (3d and 6h windows)"
+          description: >-
+            availability (non-5xx), SLO 99.5% / 30 days. The 3d window ratio is {{ $value | humanizePercentage }} against a threshold of 0.5%
+            (1x the allowed rate of 0.5%), and the 6h window confirms it is still happening.
+            At this rate the monthly budget is gone in 30.0 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloReadLatencyBurn14
+        expr: |
+          sli:http_read_slow_ratio:rate1h > 0.72
+          and sli:http_read_slow_ratio:rate5m > 0.72
+          and sli:http_read_requests:rate1h * 3600 >= 50
+        for: 2m
+        labels:
+          severity: page
+          slo: readlatency
+          burn_rate: "14.4x"
+          team: platform
+        annotations:
+          summary: "ReadLatency: burning the 30-day error budget 14.4x too fast (1h and 5m windows)"
+          description: >-
+            read latency (95% under 300 ms), SLO / 30 days. The 1h window ratio is {{ $value | humanizePercentage }} against a threshold of 72%
+            (14.4x the allowed rate of 5%), and the 5m window confirms it is still happening.
+            At this rate the monthly budget is gone in 2.1 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloReadLatencyBurn6
+        expr: |
+          sli:http_read_slow_ratio:rate6h > 0.3
+          and sli:http_read_slow_ratio:rate30m > 0.3
+          and sli:http_read_requests:rate6h * 21600 >= 50
+        for: 15m
+        labels:
+          severity: page
+          slo: readlatency
+          burn_rate: "6x"
+          team: platform
+        annotations:
+          summary: "ReadLatency: burning the 30-day error budget 6x too fast (6h and 30m windows)"
+          description: >-
+            read latency (95% under 300 ms), SLO / 30 days. The 6h window ratio is {{ $value | humanizePercentage }} against a threshold of 30%
+            (6x the allowed rate of 5%), and the 30m window confirms it is still happening.
+            At this rate the monthly budget is gone in 5.0 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloReadLatencyBurn3
+        expr: |
+          sli:http_read_slow_ratio:rate1d > 0.15
+          and sli:http_read_slow_ratio:rate2h > 0.15
+          and sli:http_read_requests:rate1d * 86400 >= 50
+        for: 1h
+        labels:
+          severity: ticket
+          slo: readlatency
+          burn_rate: "3x"
+          team: platform
+        annotations:
+          summary: "ReadLatency: burning the 30-day error budget 3x too fast (1d and 2h windows)"
+          description: >-
+            read latency (95% under 300 ms), SLO / 30 days. The 1d window ratio is {{ $value | humanizePercentage }} against a threshold of 15%
+            (3x the allowed rate of 5%), and the 2h window confirms it is still happening.
+            At this rate the monthly budget is gone in 10.0 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloReadLatencyBurn1
+        expr: |
+          sli:http_read_slow_ratio:rate3d > 0.05
+          and sli:http_read_slow_ratio:rate6h > 0.05
+          and sli:http_read_requests:rate3d * 259200 >= 50
+        for: 3h
+        labels:
+          severity: ticket
+          slo: readlatency
+          burn_rate: "1x"
+          team: platform
+        annotations:
+          summary: "ReadLatency: burning the 30-day error budget 1x too fast (3d and 6h windows)"
+          description: >-
+            read latency (95% under 300 ms), SLO / 30 days. The 3d window ratio is {{ $value | humanizePercentage }} against a threshold of 5%
+            (1x the allowed rate of 5%), and the 6h window confirms it is still happening.
+            At this rate the monthly budget is gone in 30.0 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloWriteLatencyBurn14
+        expr: |
+          sli:http_write_slow_ratio:rate1h > 0.72
+          and sli:http_write_slow_ratio:rate5m > 0.72
+          and sli:http_write_requests:rate1h * 3600 >= 50
+        for: 2m
+        labels:
+          severity: page
+          slo: writelatency
+          burn_rate: "14.4x"
+          team: platform
+        annotations:
+          summary: "WriteLatency: burning the 30-day error budget 14.4x too fast (1h and 5m windows)"
+          description: >-
+            write latency (95% under 500 ms), SLO / 30 days. The 1h window ratio is {{ $value | humanizePercentage }} against a threshold of 72%
+            (14.4x the allowed rate of 5%), and the 5m window confirms it is still happening.
+            At this rate the monthly budget is gone in 2.1 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloWriteLatencyBurn6
+        expr: |
+          sli:http_write_slow_ratio:rate6h > 0.3
+          and sli:http_write_slow_ratio:rate30m > 0.3
+          and sli:http_write_requests:rate6h * 21600 >= 50
+        for: 15m
+        labels:
+          severity: page
+          slo: writelatency
+          burn_rate: "6x"
+          team: platform
+        annotations:
+          summary: "WriteLatency: burning the 30-day error budget 6x too fast (6h and 30m windows)"
+          description: >-
+            write latency (95% under 500 ms), SLO / 30 days. The 6h window ratio is {{ $value | humanizePercentage }} against a threshold of 30%
+            (6x the allowed rate of 5%), and the 30m window confirms it is still happening.
+            At this rate the monthly budget is gone in 5.0 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloWriteLatencyBurn3
+        expr: |
+          sli:http_write_slow_ratio:rate1d > 0.15
+          and sli:http_write_slow_ratio:rate2h > 0.15
+          and sli:http_write_requests:rate1d * 86400 >= 50
+        for: 1h
+        labels:
+          severity: ticket
+          slo: writelatency
+          burn_rate: "3x"
+          team: platform
+        annotations:
+          summary: "WriteLatency: burning the 30-day error budget 3x too fast (1d and 2h windows)"
+          description: >-
+            write latency (95% under 500 ms), SLO / 30 days. The 1d window ratio is {{ $value | humanizePercentage }} against a threshold of 15%
+            (3x the allowed rate of 5%), and the 2h window confirms it is still happening.
+            At this rate the monthly budget is gone in 10.0 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+      - alert: SloWriteLatencyBurn1
+        expr: |
+          sli:http_write_slow_ratio:rate3d > 0.05
+          and sli:http_write_slow_ratio:rate6h > 0.05
+          and sli:http_write_requests:rate3d * 259200 >= 50
+        for: 3h
+        labels:
+          severity: ticket
+          slo: writelatency
+          burn_rate: "1x"
+          team: platform
+        annotations:
+          summary: "WriteLatency: burning the 30-day error budget 1x too fast (3d and 6h windows)"
+          description: >-
+            write latency (95% under 500 ms), SLO / 30 days. The 3d window ratio is {{ $value | humanizePercentage }} against a threshold of 5%
+            (1x the allowed rate of 5%), and the 6h window confirms it is still happening.
+            At this rate the monthly budget is gone in 30.0 days.
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+          dashboard: "infra/observability/slo-dashboard.json"
+  - name: service-health-alerts
+    interval: 1m
+    rules:
+      - alert: ApiTargetDown
+        expr: up{job="api"} == 0
+        for: 2m
+        labels: {severity: page, team: platform}
+        annotations:
+          summary: "API instance {{ $labels.instance }} is not scrapeable"
+          description: "Prometheus cannot scrape the instance for 2 minutes: process down, network, or the metrics endpoint is blocked."
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+      - alert: ApiLessThanTwoInstances
+        expr: count(up{job="api"} == 1) < 2
+        for: 5m
+        labels: {severity: page, team: platform}
+        annotations:
+          summary: "Fewer than 2 healthy API instances"
+          description: "The availability design needs at least 2 API instances in different zones."
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+      - alert: ApiMetricsAbsent
+        expr: absent(up{job="api"})
+        for: 10m
+        labels: {severity: page, team: platform}
+        annotations:
+          summary: "No API metrics at all"
+          description: "The scrape job returns nothing: monitoring is blind. Check the collector, the scrape config and the management endpoint."
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+      - alert: HikariPoolSaturated
+        expr: max by (instance) (hikaricp_connections_pending{job="api"}) > 0
+        for: 5m
+        labels: {severity: page, team: platform}
+        annotations:
+          summary: "Threads wait for a database connection on {{ $labels.instance }}"
+          description: "Pool of 10 is exhausted for 5 minutes. Do not raise the pool; check slow queries and the connection budget."
+          runbook_url: "docs/operations/runbooks.md#2-db-saturation--connection-exhaustion"
+      - alert: HikariAcquireTimeouts
+        expr: sum(increase(hikaricp_connections_timeout_total{job="api"}[10m])) > 0
+        for: 0m
+        labels: {severity: page, team: platform}
+        annotations:
+          summary: "Requests failed to get a database connection within 3 s"
+          description: "hikaricp_connections_timeout_total increased in the last 10 minutes (connectionTimeout=3000 ms)."
+          runbook_url: "docs/operations/runbooks.md#2-db-saturation--connection-exhaustion"
+      - alert: JvmHeapHigh
+        expr: |
+          max by (instance) (jvm_memory_used_bytes{job="api", area="heap"})
+            / max by (instance) (jvm_memory_max_bytes{job="api", area="heap"}) > 0.9
+        for: 15m
+        labels: {severity: ticket, team: platform}
+        annotations:
+          summary: "JVM heap above 90% for 15 minutes on {{ $labels.instance }}"
+          description: "Leak, undersized task or a heavy export. Check GC, recent deploys, export/import jobs."
+          runbook_url: "docs/operations/runbooks.md#1-api-high-error-rate--latency"
+      - alert: OutboxDeadLetters
+        expr: sum(increase(outbox_dead_letters_total{job="api"}[15m])) > 0
+        for: 0m
+        labels: {severity: ticket, team: platform}
+        annotations:
+          summary: "Outbox events became dead letters"
+          description: "An event failed 8 attempts (OutboxRelayJob.MAX_ATTEMPTS). Notifications or SMS for those events are not delivered."
+          runbook_url: "docs/operations/runbooks.md#3-outbox-backlog-and-dead-letters"
+      - alert: OutboxDeadLettersBurst
+        expr: sum(increase(outbox_dead_letters_total{job="api"}[15m])) > 20
+        for: 0m
+        labels: {severity: page, team: platform}
+        annotations:
+          summary: "More than 20 outbox dead letters in 15 minutes"
+          description: "A provider or the relay is broken, not a single bad event."
+          runbook_url: "docs/operations/runbooks.md#3-outbox-backlog-and-dead-letters"
+      # Not written because the metric does not exist yet (slos-and-alerting.md section 6):
+      #   outbox backlog age and size, SMS failover rate, sync backlog, import/export job age, reconciliation job heartbeat.
+

@@ -1,0 +1,67 @@
+{
+  "$comment": "FE-9.02: the ONE definition of the browser security headers of both apps. deploy/security-headers.ts turns it into HTTP headers (Vite preview server, e2e, unit tests) and deploy/build-nginx.mjs into the nginx snippets next to this file. Edit here, then run `pnpm headers:build`; `pnpm headers:check` (and a unit test) fails when the .conf files are stale.",
+  "common": {
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Cross-Origin-Opener-Policy": "same-origin",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "X-Frame-Options": "DENY"
+  },
+  "csp": {
+    "default-src": ["'self'"],
+    "script-src": ["'self'"],
+    "style-src": ["'self'"],
+    "style-src-elem": ["'self'", "'unsafe-inline'"],
+    "style-src-attr": ["'none'"],
+    "img-src": ["'self'", "data:"],
+    "font-src": ["'self'"],
+    "connect-src": ["'self'"],
+    "manifest-src": ["'self'"],
+    "worker-src": ["'self'"],
+    "frame-src": ["'none'"],
+    "frame-ancestors": ["'none'"],
+    "base-uri": ["'self'"],
+    "form-action": ["'self'"],
+    "object-src": ["'none'"]
+  },
+  "cspProductionOnly": ["upgrade-insecure-requests"],
+  "permissionsPolicy": {
+    "default": {
+      "geolocation": [],
+      "camera": [],
+      "microphone": [],
+      "payment": [],
+      "usb": [],
+      "serial": [],
+      "midi": [],
+      "accelerometer": [],
+      "gyroscope": [],
+      "magnetometer": []
+    },
+    "delivery": {
+      "geolocation": ["self"],
+      "camera": [],
+      "microphone": [],
+      "payment": [],
+      "usb": [],
+      "serial": [],
+      "midi": [],
+      "accelerometer": [],
+      "gyroscope": [],
+      "magnetometer": []
+    }
+  },
+  "apps": {
+    "distributor-web": {
+      "nginxFile": "distributor-web.conf",
+      "pathPolicies": {
+        "/delivery": "delivery"
+      }
+    },
+    "retailer-portal": {
+      "nginxFile": "retailer-portal.conf",
+      "pathPolicies": {}
+    }
+  }
+}
